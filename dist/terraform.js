@@ -1,6 +1,6 @@
 // Terraform and OpenTofu: CLI discovery and output parsing.
 import { accessSync, constants, statSync } from 'node:fs';
-import { delimiter, dirname, join } from 'node:path';
+import { delimiter, dirname, join, normalize } from 'node:path';
 import { toSeverity } from './issues.js';
 export const CLIS = ['terraform', 'tofu'];
 function executable(path) {
@@ -89,11 +89,18 @@ export function parseJson(text, what) {
         throw new Error(`${what} printed no JSON: ${text.trim().slice(0, 500) || 'no output'}`);
     return JSON.parse(text.slice(start, end + 1));
 }
+function isDownloaded(filename) {
+    return normalize(filename).split(/[\\/]/)[0] === '.terraform';
+}
+/** Warnings from modules that init downloaded become notices: the caller cannot fix them. */
 export function parseValidate(text) {
-    return (parseJson(text, 'validate').diagnostics ?? []).map((d) => ({
-        severity: toSeverity(d.severity),
-        summary: d.summary ?? 'validation failed',
-        ...(d.detail ? { detail: d.detail } : {}),
-        ...(d.range ? { range: d.range } : {}),
-    }));
+    return (parseJson(text, 'validate').diagnostics ?? []).map((d) => {
+        const severity = toSeverity(d.severity);
+        return {
+            severity: severity === 'warning' && d.range && isDownloaded(d.range.filename) ? 'notice' : severity,
+            summary: d.summary ?? 'validation failed',
+            ...(d.detail ? { detail: d.detail } : {}),
+            ...(d.range ? { range: d.range } : {}),
+        };
+    });
 }

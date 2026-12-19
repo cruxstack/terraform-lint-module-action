@@ -67,7 +67,8 @@ Pin the action to a full commit SHA. Release tags are immutable.
 change. Fix them with `terraform fmt -recursive`.
 
 **Validation.** `init -backend=false` installs providers and modules, then `validate -json` reports
-errors and warnings, deprecations included.
+errors and warnings, deprecations included. Warnings from modules that `init` downloaded are reported
+as notices, since only their authors can fix them.
 
 **TFLint.** Version 0.66.0 for Linux x64, Linux arm64 and macOS arm64, downloaded into the job's
 temporary directory, never a cache shared with other jobs. `tflint --init` installs the plugins your
