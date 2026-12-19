@@ -101,4 +101,21 @@ describe('parseValidate', () => {
     ]);
     assert.deepEqual(parseValidate('{"valid": true}'), []);
   });
+
+  it('reports warnings from downloaded modules as notices', () => {
+    const at = (filename: string) => ({ filename, start: { line: 1, column: 1 } });
+    const text = JSON.stringify({
+      diagnostics: [
+        { severity: 'warning', summary: 'Deprecated', range: at('.terraform/modules/x/main.tf') },
+        { severity: 'warning', summary: 'Deprecated', range: at('./.terraform/modules/x/main.tf') },
+        { severity: 'error', summary: 'Broken', range: at('.terraform/modules/x/main.tf') },
+        { severity: 'warning', summary: 'Deprecated', range: at('modules/x/main.tf') },
+        { severity: 'warning', summary: 'Deprecated', range: at('.terraformrc.tf') },
+      ],
+    });
+    assert.deepEqual(
+      parseValidate(text).map((d) => d.severity),
+      ['notice', 'notice', 'error', 'warning', 'warning'],
+    );
+  });
 });
