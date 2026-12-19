@@ -1,0 +1,52 @@
+name: Lint Terraform Module
+description: Check formatting, validate, and run TFLint on a Terraform or OpenTofu module, with annotations.
+author: CruxStack
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  github-token:
+    description: Token used to download TFLint plugins from GitHub.
+    default: ${{ github.token }}
+  working-directory:
+    description: Module directory, relative to the workspace.
+    default: "."
+  terraform-cli:
+    description: CLI to use (auto, terraform or tofu). `auto` prefers terraform.
+    default: auto
+  fmt-check:
+    description: Check formatting with `fmt`.
+    default: "true"
+  fmt-recursive:
+    description: Check formatting in subdirectories too.
+    default: "true"
+  validate-check:
+    description: Run `validate`.
+    default: "true"
+  validate-init:
+    description: Run `init -backend=false` before `validate`.
+    default: "true"
+  tflint-check:
+    description: Run TFLint.
+    default: "true"
+  tflint-recursive:
+    description: Run TFLint in every module under the working directory.
+    default: "false"
+  tflint-config:
+    description: TFLint config file, relative to the working directory. Defaults to TFLint's own lookup.
+  fail-severity:
+    description: Lowest severity that fails the step (error, warning or notice).
+    default: warning
+
+outputs:
+  issue-count:
+    description: Number of issues found.
+  issues:
+    description: JSON array of `{check, severity, message, rule, file, line, column, endLine, endColumn}`.
+  fmt-files:
+    description: JSON array of files that need formatting, relative to the workspace.
+
+runs:
+  using: node24
+  main: dist/main.js
