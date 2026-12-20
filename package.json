@@ -2,7 +2,7 @@
   "name": "terraform-lint-module-action",
   "private": true,
   "description": "Import a GPG private key and unlock it for non-interactive signing.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=24"
